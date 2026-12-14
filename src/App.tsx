@@ -333,18 +333,38 @@ export default function App() {
     [input, modeId, isEffectivelyVisible]
   );
 
+  const resetEnhancerState = useCallback(() => {
+    streamSeqRef.current += 1;
+    streamHandleRef.current?.cancel();
+    streamHandleRef.current = null;
+    coalescerRef.current?.reset(isEffectivelyVisible);
+    setIsStreaming(false);
+    setInput('');
+    setOutput('');
+    setError(null);
+  }, [isEffectivelyVisible]);
+
+  const handleStartOver = useCallback(() => {
+    resetEnhancerState();
+    setFocusSignal((n) => n + 1);
+  }, [resetEnhancerState]);
+
   const handleCopyAndHide = useCallback(async () => {
     if (!output.trim() || isStreaming) return;
     setLastCopiedText(output);
     if (isTauri) {
       setIsWindowVisible(false);
       const ok = await copyAndHideNative(output);
-      if (ok) return;
+      if (ok) {
+        resetEnhancerState();
+        return;
+      }
     }
     await copyTextToClipboard(output);
     handleHideOverlay();
+    resetEnhancerState();
     showToast('Copied to clipboard — ready to paste');
-  }, [output, isStreaming, isTauri, handleHideOverlay, showToast]);
+  }, [output, isStreaming, isTauri, handleHideOverlay, resetEnhancerState, showToast]);
 
   const openEnhancer = useCallback(() => {
     setActiveTab('enhancer');
@@ -710,6 +730,7 @@ export default function App() {
           onModeChange={setModeId}
           onEnhance={handleEnhance}
           onStop={handleStop}
+          onStartOver={handleStartOver}
           onCopyAndHide={handleCopyAndHide}
         />
       )}

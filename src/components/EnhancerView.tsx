@@ -17,6 +17,7 @@ interface EnhancerViewProps {
   onModeChange: (mode: ModeId) => void;
   onEnhance: (overrideInput?: string) => void;
   onStop: () => void;
+  onStartOver: () => void;
   onCopyAndHide: () => void;
 }
 
@@ -32,6 +33,7 @@ export const EnhancerView: React.FC<EnhancerViewProps> = ({
   onModeChange,
   onEnhance,
   onStop,
+  onStartOver,
   onCopyAndHide,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -71,6 +73,20 @@ export const EnhancerView: React.FC<EnhancerViewProps> = ({
     }
     wasStreamingRef.current = isStreaming;
   }, [isStreaming, output, isEditingSummary]);
+
+  // Shortcut: Cmd/Ctrl+E opens inline prompt editing in the output view
+  useEffect(() => {
+    if (!isOutputState || isEditingSummary) return;
+    const handleEditShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        setEditDraft(input);
+        setIsEditingSummary(true);
+      }
+    };
+    window.addEventListener('keydown', handleEditShortcut);
+    return () => window.removeEventListener('keydown', handleEditShortcut);
+  }, [isOutputState, isEditingSummary, input]);
 
   const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -153,12 +169,14 @@ export const EnhancerView: React.FC<EnhancerViewProps> = ({
                 id="edit-prompt-btn"
                 type="button"
                 onClick={openInlineEdit}
-                className="absolute top-1/2 -translate-y-1/2 right-4 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto inline-flex items-center gap-1 px-2 py-1 rounded-[6px] bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-opacity duration-100 cursor-pointer shadow-xs"
+                title={`Edit prompt (${modFullName}E)`}
+                className="absolute top-1/2 -translate-y-1/2 right-4 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto inline-flex items-center gap-1.5 px-2 py-1 rounded-[6px] bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-opacity duration-100 cursor-pointer shadow-xs"
               >
                 <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                   edit
                 </span>
                 <span className="font-label text-label-sm">Edit</span>
+                <Kbd variant="surface">{modGlyph}E</Kbd>
               </button>
             </div>
           </section>
@@ -214,83 +232,103 @@ export const EnhancerView: React.FC<EnhancerViewProps> = ({
                 onKeyDown={handleInlineEditKeyDown}
                 className="flex-1 min-h-0 w-full resize-none bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-accent rounded-[8px] px-3 py-2.5 font-body text-body-lg text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-1 focus:ring-accent clarion-scroll"
               />
-              <div className="flex items-center justify-end gap-2 shrink-0">
-                <button
-                  id="cancel-edit-btn"
-                  type="button"
-                  onClick={cancelInlineEdit}
-                  className="h-8 inline-flex items-center justify-center px-3 rounded-[8px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-100 cursor-pointer"
-                >
-                  <span className="font-label text-label-md">Cancel</span>
-                </button>
-                <button
-                  id="apply-edit-btn"
-                  type="button"
-                  onClick={applyInlineEdit}
-                  disabled={!editDraft.trim()}
-                  className="h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-[8px] bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-95 disabled:opacity-45 transition-opacity duration-100 cursor-pointer"
-                >
-                  <span className="font-label text-label-md">Enhance</span>
-                  <Kbd variant="primary">
-                    <span>{modGlyph}</span>
-                    <KeyGlyph kind="enter" />
-                  </Kbd>
-                </button>
-              </div>
             </div>
           )}
         </div>
 
         {/* Single-Row Footer (Zero Layout Shift from Input State) */}
         <footer className="flex items-center justify-between gap-2 px-3 py-3 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
-          <div className="flex items-center gap-3 min-w-0">
-            {isStreaming ? (
+          {isEditingSummary ? (
+            <>
               <button
+                id="cancel-edit-btn"
                 type="button"
-                onClick={onStop}
-                className="h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-[8px] bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={cancelInlineEdit}
+                className="h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-[8px] bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-100 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                  stop
-                </span>
-                <span className="font-label text-label-md">Stop</span>
+                <span className="font-label text-label-md">Cancel</span>
+                <Kbd variant="surface">Esc</Kbd>
               </button>
-            ) : (
+
               <button
+                id="apply-edit-btn"
                 type="button"
-                onClick={() => onEnhance()}
-                className="h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-[8px] bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={applyInlineEdit}
+                disabled={!editDraft.trim()}
+                className="h-8 inline-flex items-center justify-center gap-2 px-3 rounded-[8px] bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-95 disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-opacity duration-100 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                  refresh
-                </span>
-                <span className="font-label text-label-md">Regenerate</span>
-                <Kbd variant="surface">{modGlyph}R</Kbd>
+                <span className="font-label text-label-md">Apply</span>
+                <Kbd variant="primary">
+                  <span>{modGlyph}</span>
+                  <KeyGlyph kind="enter" />
+                </Kbd>
               </button>
-            )}
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2 min-w-0">
+                {isStreaming ? (
+                  <button
+                    type="button"
+                    onClick={onStop}
+                    className="h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-[8px] bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                      stop
+                    </span>
+                    <span className="font-label text-label-md">Stop</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onEnhance()}
+                    className="h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-[8px] bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                      refresh
+                    </span>
+                    <span className="font-label text-label-md">Regenerate</span>
+                    <Kbd variant="surface">{modGlyph}R</Kbd>
+                  </button>
+                )}
 
-            <span className="hidden sm:inline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate">
-              {tokenCount} tokens · {charCount} chars
-            </span>
-          </div>
+                <button
+                  id="start-over-btn"
+                  type="button"
+                  onClick={onStartOver}
+                  title="Clear and start a new prompt"
+                  className="h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-[8px] bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                    restart_alt
+                  </span>
+                  <span className="font-label text-label-md">Start Over</span>
+                </button>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              ref={copyAndHideBtnRef}
-              id="copy-hide-btn"
-              type="button"
-              disabled={!hasOutput || isStreaming}
-              onClick={handleCopyClick}
-              className="h-8 inline-flex items-center justify-center gap-2 px-3 rounded-[8px] bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-95 disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-opacity duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span id="copy-hide-label" className="font-label text-label-md">
-                {copyFeedbackActive ? 'Copied!' : 'Copy & Hide'}
-              </span>
-              <Kbd id="copy-hide-kbd" variant="primary">
-                <KeyGlyph kind={copyFeedbackActive ? 'check' : 'enter'} />
-              </Kbd>
-            </button>
-          </div>
+                <span className="hidden sm:inline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate ml-1">
+                  {tokenCount} tokens · {charCount} chars
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  ref={copyAndHideBtnRef}
+                  id="copy-hide-btn"
+                  type="button"
+                  disabled={!hasOutput || isStreaming}
+                  onClick={handleCopyClick}
+                  className="h-8 inline-flex items-center justify-center gap-2 px-3 rounded-[8px] bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-95 disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-opacity duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span id="copy-hide-label" className="font-label text-label-md">
+                    {copyFeedbackActive ? 'Copied!' : 'Copy & Hide'}
+                  </span>
+                  <Kbd id="copy-hide-kbd" variant="primary">
+                    <KeyGlyph kind={copyFeedbackActive ? 'check' : 'enter'} />
+                  </Kbd>
+                </button>
+              </div>
+            </>
+          )}
         </footer>
       </div>
     );
