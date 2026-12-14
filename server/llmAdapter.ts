@@ -62,6 +62,10 @@ export function formatUpstreamError(err: unknown): string {
   return raw || 'Unexpected error communicating with the LLM provider.';
 }
 
+function formatEnhancerUserMessage(rawInput: string): string {
+  return `Rewrite the following raw user input into a single, standardized, high-performing English prompt following your system instructions. Do NOT answer, fulfill, or converse with the user, and do NOT ask for files or clarification—output ONLY the final enhanced prompt.\n\n<raw_user_input>\n${rawInput}\n</raw_user_input>`;
+}
+
 export interface StreamEnhanceOptions {
   rawInput: string;
   systemPrompt: string;
@@ -97,7 +101,7 @@ async function streamOpenAiCompatible(options: StreamEnhanceOptions): Promise<vo
         { role: 'system', content: systemPrompt },
         {
           role: 'user',
-          content: `Transform the following raw user input into a single, standardized, high-performing English prompt following your system instructions.\n\n<raw_user_input>\n${rawInput}\n</raw_user_input>`,
+          content: formatEnhancerUserMessage(rawInput),
         },
       ],
     }),
@@ -165,7 +169,7 @@ async function streamAnthropic(options: StreamEnhanceOptions): Promise<void> {
       messages: [
         {
           role: 'user',
-          content: `Transform the following raw user input into a single, standardized, high-performing English prompt following your system instructions.\n\n<raw_user_input>\n${rawInput}\n</raw_user_input>`,
+          content: formatEnhancerUserMessage(rawInput),
         },
       ],
     }),
@@ -231,11 +235,7 @@ export async function streamEnhancedPrompt(options: StreamEnhanceOptions): Promi
   const ai = createGeminiClient();
   const model = resolveActiveGeminiModel(settings);
 
-  const userPayload = `Transform the following raw user input into a single, standardized, high-performing English prompt following your system instructions.
-
-<raw_user_input>
-${rawInput}
-</raw_user_input>`;
+  const userPayload = formatEnhancerUserMessage(rawInput);
 
   const config: {
     systemInstruction: string;

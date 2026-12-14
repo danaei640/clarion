@@ -105,6 +105,12 @@ pub fn create_provider(
     }
 }
 
+fn format_enhancer_user_message(raw_input: &str) -> String {
+    format!(
+        "Rewrite the following raw user input into a single, standardized, high-performing English prompt following your system instructions. Do NOT answer, fulfill, or converse with the user, and do NOT ask for files or clarification—output ONLY the final enhanced prompt.\n\n<raw_user_input>\n{raw_input}\n</raw_user_input>"
+    )
+}
+
 #[async_trait]
 impl LlmProvider for OpenAiCompatibleProvider {
     async fn stream_enhance(
@@ -115,12 +121,13 @@ impl LlmProvider for OpenAiCompatibleProvider {
         cancel_rx: &mut watch::Receiver<bool>,
     ) -> Result<(), ProviderError> {
         let url = format!("{}/chat/completions", self.base_url);
+        let user_message = format_enhancer_user_message(raw_input);
         let mut req = self.client.post(&url).json(&json!({
             "model": self.model,
             "stream": true,
             "messages": [
                 { "role": "system", "content": system_prompt },
-                { "role": "user", "content": raw_input }
+                { "role": "user", "content": user_message }
             ]
         }));
         if !self.api_key.trim().is_empty() {
@@ -235,6 +242,7 @@ impl LlmProvider for AnthropicProvider {
         if self.api_key.trim().is_empty() {
             return Err(ProviderError::Config("Anthropic API key is required.".into()));
         }
+        let user_message = format_enhancer_user_message(raw_input);
         let req = self
             .client
             .post("https://api.anthropic.com/v1/messages")
@@ -245,7 +253,7 @@ impl LlmProvider for AnthropicProvider {
                 "max_tokens": 1024,
                 "stream": true,
                 "system": system_prompt,
-                "messages": [{ "role": "user", "content": raw_input }]
+                "messages": [{ "role": "user", "content": user_message }]
             }));
 
         let resp = tokio::select! {
@@ -365,13 +373,14 @@ impl LlmProvider for GeminiProvider {
             "https://generativelanguage.googleapis.com/v1beta/models/{}:streamGenerateContent?alt=sse",
             self.model
         );
+        let user_message = format_enhancer_user_message(raw_input);
         let req = self
             .client
             .post(&url)
             .header("x-goog-api-key", &self.api_key)
             .json(&json!({
                 "system_instruction": { "parts": [{ "text": system_prompt }] },
-                "contents": [{ "role": "user", "parts": [{ "text": raw_input }] }]
+                "contents": [{ "role": "user", "parts": [{ "text": user_message }] }]
             }));
 
         let resp = tokio::select! {
