@@ -18,7 +18,6 @@ interface EnhancerViewProps {
   onEnhance: (overrideInput?: string) => void;
   onStop: () => void;
   onCopyAndHide: () => void;
-  onHideOverlay: () => void;
 }
 
 export const EnhancerView: React.FC<EnhancerViewProps> = ({
@@ -34,7 +33,6 @@ export const EnhancerView: React.FC<EnhancerViewProps> = ({
   onEnhance,
   onStop,
   onCopyAndHide,
-  onHideOverlay,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const editTextareaRef = useRef<HTMLTextAreaElement>(null);
@@ -278,16 +276,6 @@ export const EnhancerView: React.FC<EnhancerViewProps> = ({
 
           <div className="flex items-center gap-2 shrink-0">
             <button
-              type="button"
-              onClick={onHideOverlay}
-              aria-label="Close overlay"
-              className="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-[4px]"
-            >
-              <Kbd>Esc</Kbd>
-              <span className="font-label text-label-md hidden sm:inline">Close</span>
-            </button>
-
-            <button
               ref={copyAndHideBtnRef}
               id="copy-hide-btn"
               type="button"
@@ -370,7 +358,11 @@ export const EnhancerView: React.FC<EnhancerViewProps> = ({
                   aria-selected={active}
                   tabIndex={active ? 0 : -1}
                   title={`${mode.summary} (${modFullName}${mode.shortcutIndex})`}
-                  onClick={() => onModeChange(mode.id)}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    onModeChange(mode.id);
+                    textareaRef.current?.focus();
+                  }}
                   className={`h-full inline-flex items-center justify-center gap-1 px-1.5 rounded-[5px] border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant'
@@ -402,16 +394,6 @@ export const EnhancerView: React.FC<EnhancerViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onHideOverlay}
-            aria-label="Close overlay"
-            className="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-[4px]"
-          >
-            <Kbd>Esc</Kbd>
-            <span className="font-label text-label-md hidden sm:inline">Close</span>
-          </button>
-
           <button
             id="enhance-btn"
             type="button"

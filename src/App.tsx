@@ -550,11 +550,17 @@ export default function App() {
             ? 'Settings'
             : 'Prompt Enhancer'
       }
-      initial={isNativeFloating ? false : { opacity: 0, scale: 0.985, y: 6 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={isNativeFloating ? undefined : { opacity: 0, scale: 0.985, y: 4 }}
-      transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
-      className="w-[680px] max-w-[calc(100vw-24px)] rounded-window bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden flex flex-col shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.72)]"
+      initial={{ opacity: 0, y: 14, scale: 0.985 }}
+      animate={
+        isEffectivelyVisible
+          ? { opacity: 1, y: 0, scale: 1 }
+          : { opacity: 0, y: 10, scale: 0.985 }
+      }
+      exit={{ opacity: 0, y: 8, scale: 0.985 }}
+      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      className={`w-[680px] ${
+        isNativeFloating ? 'max-w-[calc(100vw-96px)]' : 'max-w-[calc(100vw-24px)]'
+      } rounded-window bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden flex flex-col shadow-[0_18px_40px_-10px_rgba(0,0,0,0.22)] dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.68)]`}
     >
       {/* Header: Draggable in native Tauri desktop windows (HistoryView renders its own draggable search header) */}
       {activeTab !== 'history' && (
@@ -674,6 +680,16 @@ export default function App() {
                     settings
                   </span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={handleHideOverlay}
+                  aria-label="Close overlay"
+                  className="inline-flex items-center gap-1.5 h-8 px-2 ml-1 rounded-[8px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-100 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Kbd>Esc</Kbd>
+                  <span className="font-label text-label-md hidden sm:inline">Close</span>
+                </button>
               </div>
             </>
           )}
@@ -695,7 +711,6 @@ export default function App() {
           onEnhance={handleEnhance}
           onStop={handleStop}
           onCopyAndHide={handleCopyAndHide}
-          onHideOverlay={handleHideOverlay}
         />
       )}
 
@@ -752,7 +767,7 @@ export default function App() {
             handleHideOverlay();
           }
         }}
-        className="min-h-screen w-full flex items-center justify-center p-4 bg-transparent text-light-on-surface dark:text-dark-on-surface"
+        className="min-h-screen w-full flex items-center justify-center p-12 bg-transparent text-light-on-surface dark:text-dark-on-surface"
       >
         {floatingDialogCard}
 
