@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.local
+.clarion-config
+.playwright-cli
+src-tauri/target
+*.log

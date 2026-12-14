@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clarion — Prompt Enhancer</title>
+    <meta
+      name="description"
+      content="Zero-friction native desktop prompt enhancer that transforms rough multilingual input into standardized, high-performing English prompts."
+    />
+    <meta property="og:title" content="Clarion — Prompt Enhancer" />
+    <meta
+      property="og:description"
+      content="Zero-friction native desktop prompt enhancer that transforms rough multilingual input into standardized, high-performing English prompts."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var prefersDark =
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        root.classList.toggle('dark', Boolean(prefersDark));
+        var isNative =
+          typeof window.__TAURI_INTERNALS__ !== 'undefined' ||
+          new URLSearchParams(window.location.search).get('native') === '1';
+        if (isNative) {
+          root.classList.add('clarion-native-transparent');
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light-surface-container-low dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent/20 selection:text-light-primary dark:selection:text-dark-primary">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

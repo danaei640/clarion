@@ -1,0 +1,248 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Stitch Semantic Color Tokens */
+  --color-accent: #3B82F6;
+
+  --color-light-primary: #0058BE;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #2563EB;
+  --color-light-on-primary-container: #FFFFFF;
+  --color-light-secondary: #495E8A;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #E2E8F0;
+  --color-light-on-secondary-container: #1E293B;
+  --color-light-surface: #FAF9FB;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F3F4F6;
+  --color-light-surface-container: #EAECEF;
+  --color-light-surface-container-high: #E2E5EA;
+  --color-light-on-surface: #111214;
+  --color-light-on-surface-variant: #525866;
+  --color-light-outline: #868C98;
+  --color-light-outline-variant: #E2E4E9;
+  --color-light-success: #059669;
+  --color-light-on-success: #1C1C1C;
+  --color-light-success-container: #D1FAE5;
+  --color-light-on-success-container: #065F46;
+  --color-light-error: #DC2626;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FEE2E2;
+  --color-light-on-error-container: #991B1B;
+
+  --color-dark-primary: #60A5FA;
+  --color-dark-on-primary: #081C3A;
+  --color-dark-primary-container: #2563EB;
+  --color-dark-on-primary-container: #FFFFFF;
+  --color-dark-secondary: #94A3B8;
+  --color-dark-on-secondary: #0F172A;
+  --color-dark-secondary-container: #22242A;
+  --color-dark-on-secondary-container: #E2E8F0;
+  --color-dark-surface: #111214;
+  --color-dark-surface-container-lowest: #0C0D0F;
+  --color-dark-surface-container-low: #151619;
+  --color-dark-surface-container: #18191C;
+  --color-dark-surface-container-high: #222429;
+  --color-dark-on-surface: #F3F4F6;
+  --color-dark-on-surface-variant: #9CA3AF;
+  --color-dark-outline: #6B7280;
+  --color-dark-outline-variant: #26282E;
+  --color-dark-success: #34D399;
+  --color-dark-on-success: #052E16;
+  --color-dark-success-container: #064E3B;
+  --color-dark-on-success-container: #A7F3D0;
+  --color-dark-error: #F87171;
+  --color-dark-on-error: #450A0A;
+  --color-dark-error-container: #7F1D1D;
+  --color-dark-on-error-container: #FECACA;
+
+  /* Stitch Border Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-base: 8px;
+  --radius-md: 10px;
+  --radius-window: 14px;
+
+  /* Stitch Typography */
+  --font-headline: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-title: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Stitch Type Scale */
+  --text-headline-sm: 16px;
+  --text-headline-sm--line-height: 22px;
+  --text-headline-sm--letter-spacing: -0.2px;
+  --text-headline-sm--font-weight: 600;
+
+  --text-title-md: 14px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--letter-spacing: -0.1px;
+  --text-title-md--font-weight: 500;
+
+  --text-body-lg: 15px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 13px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0px;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-md: 12px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--letter-spacing: 0px;
+  --text-mono-md--font-weight: 400;
+
+  --text-mono-sm: 11px;
+  --text-mono-sm--line-height: 14px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 500;
+
+  /* Stitch Motion Tokens */
+  --ease-state-change: ease-out;
+  --ease-surface-expand: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+  }
+
+  code, pre, kbd, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  font-size: 16px;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+}
+
+.material-symbols-outlined.text-\[14px\] {
+  font-size: 14px;
+}
+
+.material-symbols-outlined.text-\[15px\] {
+  font-size: 15px;
+}
+
+.material-symbols-outlined.text-\[16px\] {
+  font-size: 16px;
+}
+
+.material-symbols-outlined.text-\[18px\] {
+  font-size: 18px;
+}
+
+.material-symbols-outlined.text-\[20px\] {
+  font-size: 20px;
+}
+
+@keyframes caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.15;
+  }
+}
+
+.streaming-caret {
+  display: inline-block;
+  width: 2px;
+  height: 15px;
+  vertical-align: text-bottom;
+  animation: caret-blink 1s infinite;
+}
+
+/* Subtle native scrollbars for the floating utility overlay */
+.clarion-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.clarion-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.clarion-scroll::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.26);
+  border-radius: 3px;
+}
+
+.clarion-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Frameless transparent native desktop window (Tauri / ?native=1) */
+html.clarion-native-transparent,
+html.clarion-native-transparent body,
+html.clarion-native-transparent #root {
+  background: transparent !important;
+  background-color: transparent !important;
+  overflow: hidden;
+}
+
+/* Native header drag affordance without overriding interactive children */
+[data-tauri-drag-region] {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+[data-tauri-drag-region]:active {
+  cursor: grabbing;
+}
+
+[data-tauri-drag-region] button,
+[data-tauri-drag-region] a {
+  cursor: pointer;
+}
+
+[data-tauri-drag-region] input,
+[data-tauri-drag-region] textarea {
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Battery-saving idle mode: pause all CSS animations while overlay is hidden */
+html.clarion-hidden *,
+html.clarion-hidden *::before,
+html.clarion-hidden *::after {
+  animation-play-state: paused !important;
+}
+

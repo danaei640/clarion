@@ -1,0 +1,6 @@
+{
+  "name": "Clarion",
+  "description": "Zero-friction native desktop prompt enhancer that transforms rough multilingual input into standardized, high-performing English prompts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
